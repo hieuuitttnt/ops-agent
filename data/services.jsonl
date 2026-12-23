@@ -1,0 +1,5 @@
+{"service_name": "checkout-api", "status": "degraded"}
+{"service_name": "user-login", "status": "operational"}
+{"service_name": "email-worker", "status": "down"}
+{"service_name": "inventory-db", "status": "operational"}
+{"service_name": "report-export", "status": "operational"}

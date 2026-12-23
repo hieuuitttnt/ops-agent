@@ -1,0 +1,8 @@
+{"id": 1, "title": "Checkout API is slow", "content": "Check the p95 latency and the database connection pool. If the pool is full, restart one checkout-api instance at a time."}
+{"id": 2, "title": "Checkout API returns 5xx errors", "content": "Compare the start of the errors with the last checkout-api deployment. Roll back if they match."}
+{"id": 3, "title": "Email queue is not moving", "content": "The email-worker may have stopped. Check its logs, restart it, then watch the queue length for ten minutes."}
+{"id": 4, "title": "Users cannot log in", "content": "Check user-login status and the identity provider. An expired signing certificate is a common cause."}
+{"id": 5, "title": "Inventory database is almost full", "content": "Remove old inventory-db snapshots first. Ask the database team before increasing the disk size."}
+{"id": 6, "title": "Report export times out", "content": "Large date ranges make report-export slow. Ask the user to export one month at a time."}
+{"id": 7, "title": "Choosing an incident severity", "content": "Low: no user impact. Medium: some users affected. High: a main feature is broken. Critical: a full outage or data loss."}
+{"id": 8, "title": "Incident communication", "content": "Post the first update within 15 minutes. Say what is affected, since when, and when the next update comes."}
