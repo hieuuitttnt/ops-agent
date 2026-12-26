@@ -1,0 +1,1119 @@
+{
+  "info": {
+    "name": "Ops agent",
+    "description": "Start the server with `uv run python main.py`, then run the whole collection from top to bottom. The start requests save runId and callId for the requests after them.\n\nRuns, Approval and Trace have one request per API, each with saved example responses. Scenarios checks whole situations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "callId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Runs",
+      "description": "Start a run and read it. Report section 7.1.",
+      "item": [
+        {
+          "name": "Start a run",
+          "request": {
+            "method": "POST",
+            "description": "**Input:** `objective` (body, string, required, 1 to 5000 characters).\n\n**Output:** 201 and the run, 422 for a bad body, or 429 after 20 requests in 60 seconds.\n\nSaves runId and callId for the next requests.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/runs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"objective\": \"Check email-worker\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "201: run waits for approval",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"Check email-worker\"\n}"
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n  \"objective\": \"Check email-worker\",\n  \"status\": \"waiting_approval\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Check email-worker\",\n      \"tool_calls\": [],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-1\",\n          \"name\": \"get_service_status\",\n          \"arguments\": {\n            \"service_name\": \"email-worker\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"tool\",\n      \"content\": \"{\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.529396Z\\\"}\",\n      \"tool_calls\": [],\n      \"tool_call_id\": \"call-1\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-3\",\n          \"name\": \"create_incident\",\n          \"arguments\": {\n            \"title\": \"email-worker is down\",\n            \"description\": \"Found while working on: Check email-worker\",\n            \"severity\": \"high\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    }\n  ],\n  \"steps\": 2,\n  \"active_seconds\": 0.014975891999711166,\n  \"answer\": null,\n  \"reason\": null,\n  \"pending_call\": {\n    \"id\": \"call-3\",\n    \"name\": \"create_incident\",\n    \"arguments\": {\n      \"title\": \"email-worker is down\",\n      \"description\": \"Found while working on: Check email-worker\",\n      \"severity\": \"high\"\n    }\n  }\n}"
+            },
+            {
+              "name": "422: empty objective",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"string_too_short\",\n      \"loc\": [\n        \"body\",\n        \"objective\"\n      ],\n      \"msg\": \"String should have at least 1 character\",\n      \"input\": \"\",\n      \"ctx\": {\n        \"min_length\": 1\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "429: too many new runs",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"Check email-worker\"\n}"
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "60"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"too many new runs, try again later\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const run = pm.response.json();",
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('run waits for approval', () => pm.expect(run.status).to.eql('waiting_approval'));",
+                  "pm.collectionVariables.set('runId', run.id);",
+                  "pm.collectionVariables.set('callId', run.pending_call.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read a run",
+          "request": {
+            "method": "GET",
+            "description": "**Input:** the run id (path, required).\n\n**Output:** 200 and the run, or 404.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{runId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200: run waits for approval",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n  \"objective\": \"Check email-worker\",\n  \"status\": \"waiting_approval\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Check email-worker\",\n      \"tool_calls\": [],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-1\",\n          \"name\": \"get_service_status\",\n          \"arguments\": {\n            \"service_name\": \"email-worker\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"tool\",\n      \"content\": \"{\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.529396Z\\\"}\",\n      \"tool_calls\": [],\n      \"tool_call_id\": \"call-1\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-3\",\n          \"name\": \"create_incident\",\n          \"arguments\": {\n            \"title\": \"email-worker is down\",\n            \"description\": \"Found while working on: Check email-worker\",\n            \"severity\": \"high\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    }\n  ],\n  \"steps\": 2,\n  \"active_seconds\": 0.014975891999711166,\n  \"answer\": null,\n  \"reason\": null,\n  \"pending_call\": {\n    \"id\": \"call-3\",\n    \"name\": \"create_incident\",\n    \"arguments\": {\n      \"title\": \"email-worker is down\",\n      \"description\": \"Found while working on: Check email-worker\",\n      \"severity\": \"high\"\n    }\n  }\n}"
+            },
+            {
+              "name": "404: unknown run",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/does-not-exist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "does-not-exist"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"run not found\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('it is the same run', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('runId')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Approval",
+      "description": "Decide on the waiting action. Report section 7.2.",
+      "item": [
+        {
+          "name": "Approve or deny",
+          "request": {
+            "method": "POST",
+            "description": "**Input:** the run id (path, required), `call_id` (body, string, required, equal to `pending_call.id`) and `approved` (body, boolean, required: `true` to approve, `false` to deny).\n\n**Output:** 200 and the run after the decision, 404, 409 if that call is not waiting, or 422 for a bad body.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{runId}}",
+                "approval"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": true\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "200: approved",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": true\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n  \"objective\": \"Check email-worker\",\n  \"status\": \"completed\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Check email-worker\",\n      \"tool_calls\": [],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-1\",\n          \"name\": \"get_service_status\",\n          \"arguments\": {\n            \"service_name\": \"email-worker\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"tool\",\n      \"content\": \"{\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.529396Z\\\"}\",\n      \"tool_calls\": [],\n      \"tool_call_id\": \"call-1\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-3\",\n          \"name\": \"create_incident\",\n          \"arguments\": {\n            \"title\": \"email-worker is down\",\n            \"description\": \"Found while working on: Check email-worker\",\n            \"severity\": \"high\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"tool\",\n      \"content\": \"{\\\"incident_id\\\":1,\\\"status\\\":\\\"open\\\",\\\"created_at\\\":\\\"2026-12-26T17:56:39.600828Z\\\"}\",\n      \"tool_calls\": [],\n      \"tool_call_id\": \"call-3\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"get_service_status: {\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.529396Z\\\"}\\ncreate_incident: {\\\"incident_id\\\":1,\\\"status\\\":\\\"open\\\",\\\"created_at\\\":\\\"2026-12-26T17:56:39.600828Z\\\"}\",\n      \"tool_calls\": [],\n      \"tool_call_id\": null\n    }\n  ],\n  \"steps\": 3,\n  \"active_seconds\": 0.015019053998912568,\n  \"answer\": \"get_service_status: {\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.529396Z\\\"}\\ncreate_incident: {\\\"incident_id\\\":1,\\\"status\\\":\\\"open\\\",\\\"created_at\\\":\\\"2026-12-26T17:56:39.600828Z\\\"}\",\n  \"reason\": null,\n  \"pending_call\": null\n}"
+            },
+            {
+              "name": "200: denied",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": false\n}"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"479ddc255f394c45ba1ec41a00420100\",\n  \"objective\": \"Check email-worker\",\n  \"status\": \"completed\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Check email-worker\",\n      \"tool_calls\": [],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-1\",\n          \"name\": \"get_service_status\",\n          \"arguments\": {\n            \"service_name\": \"email-worker\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"tool\",\n      \"content\": \"{\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.559849Z\\\"}\",\n      \"tool_calls\": [],\n      \"tool_call_id\": \"call-1\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-3\",\n          \"name\": \"create_incident\",\n          \"arguments\": {\n            \"title\": \"email-worker is down\",\n            \"description\": \"Found while working on: Check email-worker\",\n            \"severity\": \"high\"\n          }\n        }\n      ],\n      \"tool_call_id\": null\n    },\n    {\n      \"role\": \"tool\",\n      \"content\": \"ERROR user_denied: A human denied this action. It was not done.\",\n      \"tool_calls\": [],\n      \"tool_call_id\": \"call-3\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"get_service_status: {\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.559849Z\\\"}\\ncreate_incident: ERROR user_denied: A human denied this action. It was not done.\",\n      \"tool_calls\": [],\n      \"tool_call_id\": null\n    }\n  ],\n  \"steps\": 3,\n  \"active_seconds\": 0.01847096400160808,\n  \"answer\": \"get_service_status: {\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.559849Z\\\"}\\ncreate_incident: ERROR user_denied: A human denied this action. It was not done.\",\n  \"reason\": null,\n  \"pending_call\": null\n}"
+            },
+            {
+              "name": "404: unknown run",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/does-not-exist/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "does-not-exist",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": true\n}"
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"run not found\"\n}"
+            },
+            {
+              "name": "409: already decided",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": true\n}"
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"this run is not waiting for approval\"\n}"
+            },
+            {
+              "name": "422: approved is not a boolean",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": \"yes\"\n}"
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": [\n    {\n      \"type\": \"bool_type\",\n      \"loc\": [\n        \"body\",\n        \"approved\"\n      ],\n      \"msg\": \"Input should be a valid boolean\",\n      \"input\": \"yes\"\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('run is completed', () => pm.expect(pm.response.json().status).to.eql('completed'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Trace",
+      "description": "Read what happened in a run. Report section 7.3.",
+      "item": [
+        {
+          "name": "Read the events",
+          "request": {
+            "method": "GET",
+            "description": "**Input:** the run id (path, required).\n\n**Output:** 200 and a list of events, oldest first, or 404.",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/runs/{{runId}}/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "runs",
+                "{{runId}}",
+                "events"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200: approved run",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/events",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "events"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"run_started\",\n    \"data\": {\n      \"objective\": \"Check email-worker\"\n    },\n    \"created_at\": \"2026-12-26T17:56:39.522624+00:00\"\n  },\n  {\n    \"id\": 2,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"llm_replied\",\n    \"data\": {\n      \"text\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-1\",\n          \"name\": \"get_service_status\",\n          \"arguments\": {\n            \"service_name\": \"email-worker\"\n          }\n        }\n      ]\n    },\n    \"created_at\": \"2026-12-26T17:56:39.527058+00:00\"\n  },\n  {\n    \"id\": 3,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"tool_finished\",\n    \"data\": {\n      \"tool\": \"get_service_status\",\n      \"call_id\": \"call-1\",\n      \"ok\": true,\n      \"error_code\": null,\n      \"attempts\": 1\n    },\n    \"created_at\": \"2026-12-26T17:56:39.532621+00:00\"\n  },\n  {\n    \"id\": 4,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"llm_replied\",\n    \"data\": {\n      \"text\": \"\",\n      \"tool_calls\": [\n        {\n          \"id\": \"call-3\",\n          \"name\": \"create_incident\",\n          \"arguments\": {\n            \"title\": \"email-worker is down\",\n            \"description\": \"Found while working on: Check email-worker\",\n            \"severity\": \"high\"\n          }\n        }\n      ]\n    },\n    \"created_at\": \"2026-12-26T17:56:39.537615+00:00\"\n  },\n  {\n    \"id\": 5,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"approval_requested\",\n    \"data\": {\n      \"id\": \"call-3\",\n      \"name\": \"create_incident\",\n      \"arguments\": {\n        \"title\": \"email-worker is down\",\n        \"description\": \"Found while working on: Check email-worker\",\n        \"severity\": \"high\"\n      }\n    },\n    \"created_at\": \"2026-12-26T17:56:39.539877+00:00\"\n  },\n  {\n    \"id\": 11,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"approval_decided\",\n    \"data\": {\n      \"call_id\": \"call-3\",\n      \"approved\": true\n    },\n    \"created_at\": \"2026-12-26T17:56:39.597553+00:00\"\n  },\n  {\n    \"id\": 12,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"tool_finished\",\n    \"data\": {\n      \"tool\": \"create_incident\",\n      \"call_id\": \"call-3\",\n      \"ok\": true,\n      \"error_code\": null,\n      \"attempts\": 1\n    },\n    \"created_at\": \"2026-12-26T17:56:39.605292+00:00\"\n  },\n  {\n    \"id\": 13,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"llm_replied\",\n    \"data\": {\n      \"text\": \"get_service_status: {\\\"service_name\\\":\\\"email-worker\\\",\\\"status\\\":\\\"down\\\",\\\"checked_at\\\":\\\"2026-12-26T17:56:39.529396Z\\\"}\\ncreate_incident: {\\\"incident_id\\\":1,\\\"status\\\":\\\"open\\\",\\\"created_at\\\":\\\"2026-12-26T17:56:39.600828Z\\\"}\",\n      \"tool_calls\": []\n    },\n    \"created_at\": \"2026-12-26T17:56:39.610005+00:00\"\n  },\n  {\n    \"id\": 14,\n    \"run_id\": \"1fd3e80e10ba46d3a62ad20857aac31b\",\n    \"type\": \"run_finished\",\n    \"data\": {\n      \"status\": \"completed\",\n      \"reason\": null\n    },\n    \"created_at\": \"2026-12-26T17:56:39.614086+00:00\"\n  }\n]"
+            },
+            {
+              "name": "404: unknown run",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/does-not-exist/events",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "does-not-exist",
+                    "events"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"run not found\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('trace ends with run_finished', () => pm.expect(pm.response.json().pop().type).to.eql('run_finished'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Scenarios",
+      "description": "Checks that run several requests in order.",
+      "item": [
+        {
+          "name": "1. Runs without approval",
+          "item": [
+            {
+              "name": "Healthy service",
+              "request": {
+                "method": "POST",
+                "description": "Calls get_service_status, then answers.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"Check user-login\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const run = pm.response.json();",
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.test('run is completed', () => pm.expect(run.status).to.eql('completed'));",
+                      "pm.test('answer has the service status', () => pm.expect(run.answer).to.include('operational'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Knowledge base search",
+              "request": {
+                "method": "POST",
+                "description": "The objective names no service, so the agent calls search_knowledge_base.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"Why is the export slow?\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const run = pm.response.json();",
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.test('run is completed', () => pm.expect(run.status).to.eql('completed'));",
+                      "pm.test('answer has the article', () => pm.expect(run.answer).to.include('Report export times out'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "2. Approve an incident",
+          "item": [
+            {
+              "name": "Start a run (email-worker is down)",
+              "request": {
+                "method": "POST",
+                "description": "The run pauses before create_incident. Saves runId and callId.",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"Check email-worker\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const run = pm.response.json();",
+                      "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                      "pm.test('run waits for approval', () => pm.expect(run.status).to.eql('waiting_approval'));",
+                      "pm.test('create_incident is pending', () => pm.expect(run.pending_call.name).to.eql('create_incident'));",
+                      "pm.collectionVariables.set('runId', run.id);",
+                      "pm.collectionVariables.set('callId', run.pending_call.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Read the waiting run",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('run still waits', () => pm.expect(pm.response.json().status).to.eql('waiting_approval'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Wrong call_id is refused",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"wrong\",\n  \"approved\": true\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Approve",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": true\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const run = pm.response.json();",
+                      "const lastResult = run.messages.filter(m => m.role === 'tool').pop();",
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('run is completed', () => pm.expect(run.status).to.eql('completed'));",
+                      "pm.test('incident was created', () => pm.expect(lastResult.content).to.include('incident_id'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Approve a second time is refused",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": true\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Trace of the run",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/events",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "events"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const types = pm.response.json().map(e => e.type);",
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('trace has every step in order', () => pm.expect(types).to.eql([",
+                      "  'run_started', 'llm_replied', 'tool_finished', 'llm_replied', 'approval_requested',",
+                      "  'approval_decided', 'tool_finished', 'llm_replied', 'run_finished'",
+                      "]));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "3. Deny an incident",
+          "item": [
+            {
+              "name": "Start a run (email-worker is down)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"Check email-worker\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const run = pm.response.json();",
+                      "pm.test('run waits for approval', () => pm.expect(run.status).to.eql('waiting_approval'));",
+                      "pm.collectionVariables.set('runId', run.id);",
+                      "pm.collectionVariables.set('callId', run.pending_call.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Deny",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": false\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const run = pm.response.json();",
+                      "const lastResult = run.messages.filter(m => m.role === 'tool').pop();",
+                      "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                      "pm.test('run is completed', () => pm.expect(run.status).to.eql('completed'));",
+                      "pm.test('the LLM was told about the denial', () => pm.expect(lastResult.content).to.include('user_denied'));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "4. Bad requests",
+          "item": [
+            {
+              "name": "Empty objective",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"objective\": \"   \"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 422', () => pm.response.to.have.status(422));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "approved must be a boolean",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/{{runId}}/approval",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "{{runId}}",
+                    "approval"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"call_id\": \"{{callId}}\",\n  \"approved\": \"yes\"\n}"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 422', () => pm.response.to.have.status(422));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Unknown run",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/runs/does-not-exist",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "runs",
+                    "does-not-exist"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status is 404', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

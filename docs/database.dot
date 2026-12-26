@@ -1,0 +1,32 @@
+// Source of docs/database.svg. The tables are created in store/database.py.
+// Render with Graphviz: dot -Tsvg docs/database.dot -o docs/database.svg
+digraph database {
+    graph [rankdir=LR, ranksep=1.3, pad=0.3, bgcolor="white"]
+    node [shape=plain, fontname="Helvetica,Arial,sans-serif", fontsize=13, fontcolor="#1e293b"]
+    edge [color="#475569", penwidth=1.6, arrowsize=1.1]
+
+    runs [label=<
+        <table border="1" color="#94a3b8" cellborder="0" cellspacing="0" cellpadding="8">
+            <tr><td colspan="3" bgcolor="#1e3a5f"><font color="white" point-size="15"><b>runs</b></font></td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="#e0edff"><font color="#1d4ed8"><b>PK</b></font></td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="#e0edff"><b>id</b></td><td port="id_r" align="left" sides="t" border="1" color="#cbd5e1" bgcolor="#e0edff">TEXT</td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">status</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT</td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">data</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT <font color="#64748b" point-size="11">(the whole run as JSON)</font></td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">created_at</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT</td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">updated_at</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT</td></tr>
+        </table>
+    >]
+
+    events [label=<
+        <table border="1" color="#94a3b8" cellborder="0" cellspacing="0" cellpadding="8">
+            <tr><td colspan="3" bgcolor="#1e3a5f"><font color="white" point-size="15"><b>events</b></font></td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"><font color="#1d4ed8"><b>PK</b></font></td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white"><b>id</b></td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">INTEGER</td></tr>
+            <tr><td port="run_id_l" width="36" sides="t" border="1" color="#cbd5e1" bgcolor="#e0edff"><font color="#1d4ed8"><b>FK</b></font></td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="#e0edff"><b>run_id</b></td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="#e0edff">TEXT</td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">type</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT</td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">data</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT <font color="#64748b" point-size="11">(JSON)</font></td></tr>
+            <tr><td width="36" sides="t" border="1" color="#cbd5e1" bgcolor="white"> </td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">created_at</td><td align="left" sides="t" border="1" color="#cbd5e1" bgcolor="white">TEXT</td></tr>
+        </table>
+    >]
+
+    // one run has zero or more events
+    runs:id_r:e -> events:run_id_l:w [dir=both, arrowtail=teetee, arrowhead=crowodot]
+}
