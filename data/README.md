@@ -26,6 +26,6 @@ companies or people.
 ```python
 from datasets import load_dataset
 
-articles = load_dataset("<user>/<dataset>", "articles", split="train")
-services = load_dataset("<user>/<dataset>", "services", split="train")
+articles = load_dataset("hieuwork/ops-agent-mock-data", "articles", split="train")
+services = load_dataset("hieuwork/ops-agent-mock-data", "services", split="train")
 ```

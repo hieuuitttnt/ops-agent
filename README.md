@@ -10,7 +10,7 @@ The LLM is a stand-in with a few fixed rules (`RuleLLM`), so no API key is neede
 
 - Design, limitations and future work: [docs/REPORT.md](docs/REPORT.md)
 - Postman collection: [postman/ops-agent.postman_collection.json](postman/ops-agent.postman_collection.json)
-- Mock data: [data/](data/)
+- Mock data: [data/](data/), also on [HuggingFace](https://huggingface.co/datasets/hieuwork/ops-agent-mock-data)
 
 ## Run
 
