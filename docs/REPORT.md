@@ -6,7 +6,7 @@
 | How to run and test | [README.md](../README.md) |
 | Postman collection | [ops-agent.postman_collection.json](../postman/ops-agent.postman_collection.json) |
 | Mock dataset | [HuggingFace: hieuwork/ops-agent-mock-data](https://huggingface.co/datasets/hieuwork/ops-agent-mock-data) |
-| Test cases | [Appendix A](#appendix-a-test-cases), or the workbook in Vietnamese: [test-cases.xlsx](test-cases.xlsx) |
+| Test cases (in Vietnamese) | [test-cases.xlsx](test-cases.xlsx) |
 
 ## 1. Summary
 
