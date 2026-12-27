@@ -9,6 +9,7 @@
 - HTTP API to start, read and approve runs, and to read their events.
 - Rate limit on `POST /runs`: 20 new runs in 60 seconds, then status 429 with `Retry-After`.
 - Report, English README, Postman collection and dataset card.
+- English sheets in the test-case workbook, next to the Vietnamese ones.
 
 ### Fixed
 - An LLM reply that cannot be stored as JSON is now treated as a malformed reply. Before, it

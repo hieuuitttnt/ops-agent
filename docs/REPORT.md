@@ -6,7 +6,7 @@
 | How to run and test | [README.md](../README.md) |
 | Postman collection | [ops-agent.postman_collection.json](../postman/ops-agent.postman_collection.json) |
 | Mock dataset | [HuggingFace: hieuwork/ops-agent-mock-data](https://huggingface.co/datasets/hieuwork/ops-agent-mock-data) |
-| Test cases (in Vietnamese) | [test-cases.xlsx](test-cases.xlsx) |
+| Test cases (in English and Vietnamese) | [test-cases.xlsx](test-cases.xlsx) |
 
 ## 1. Summary
 
@@ -634,7 +634,7 @@ executor tests use a scripted LLM, a fake clock and a fake sleep, so the suite t
 | **Total** | | **75** | **105** | **105** | **0** |
 
 The author reviewed the expected and actual results and accepted all 75 tests. The full list is in
-[Appendix A](#appendix-a-test-cases). The reviewed workbook, in Vietnamese, is
+[Appendix A](#appendix-a-test-cases). The reviewed workbook, in English and Vietnamese, is
 [test-cases.xlsx](test-cases.xlsx).
 
 Two tests prove less than their names suggest:
