@@ -1,5 +1,13 @@
 # Ops agent: design report
 
+| Item | Link |
+|---|---|
+| Code | [github.com/hieuuitttnt/ops-agent](https://github.com/hieuuitttnt/ops-agent) |
+| How to run and test | [README.md](../README.md) |
+| Postman collection | [ops-agent.postman_collection.json](../postman/ops-agent.postman_collection.json) |
+| Mock dataset | [HuggingFace: hieuwork/ops-agent-mock-data](https://huggingface.co/datasets/hieuwork/ops-agent-mock-data) |
+| Test cases | [Appendix A](#appendix-a-test-cases), or the workbook in Vietnamese: [test-cases.xlsx](test-cases.xlsx) |
+
 ## 1. Summary
 
 The harness takes an objective over HTTP and lets an LLM work on it with three mock tools. It is
